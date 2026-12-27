@@ -3,7 +3,7 @@ name: Build Windows installer
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, "release/v*"]
     tags: ["v*"]
 
 permissions:
@@ -28,6 +28,10 @@ jobs:
         run: |
           python -m compileall -q main.py ui.py doctor.py setup.py actions core dashboard memory plugins
           if ($LASTEXITCODE -ne 0) { throw "Python syntax validation failed." }
+
+      - name: Test Jarvis promo UI and assistant response
+        shell: powershell
+        run: python -m unittest discover -s tests -v
 
       - name: Smoke-test exact maths engine
         shell: powershell
@@ -337,16 +341,30 @@ jobs:
         shell: powershell
         run: choco install innosetup -y --no-progress
 
+      - name: Resolve build version
+        id: release_version
+        shell: powershell
+        run: |
+          $releaseTag = ""
+          if ($env:GITHUB_REF -like 'refs/tags/v*') {
+            $releaseTag = $env:GITHUB_REF_NAME
+          } elseif ($env:GITHUB_REF -like 'refs/heads/release/v*') {
+            $releaseTag = $env:GITHUB_REF_NAME.Substring("release/".Length)
+          }
+          if ($releaseTag -match '^v(\d+\.\d+\.\d+)$') {
+            $ver = $Matches[1]
+          } else {
+            $ver = "1.0.$env:GITHUB_RUN_NUMBER"
+          }
+          "version=$ver" >> $env:GITHUB_OUTPUT
+          "tag=$releaseTag" >> $env:GITHUB_OUTPUT
+
       - name: Compile the installer
         shell: powershell
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { $iscc = "${env:ProgramFiles}\Inno Setup 6\ISCC.exe" }
-          if ($env:GITHUB_REF -like 'refs/tags/v*') {
-            $ver = $env:GITHUB_REF_NAME.TrimStart('v')
-          } else {
-            $ver = "1.0.$env:GITHUB_RUN_NUMBER"
-          }
+          $ver = "${{ steps.release_version.outputs.version }}"
           & $iscc "/DAppVersion=$ver" "installer\Jarvis.iss"
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
           Get-Item "installer\Output\Jarvis-Setup.exe" | Format-List Name, Length
@@ -360,8 +378,11 @@ jobs:
           retention-days: 30
 
       - name: Attach installer to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: steps.release_version.outputs.tag != ''
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.release_version.outputs.tag }}
+          name: JARVIS ${{ steps.release_version.outputs.tag }} — KyZer Gems Promo
+          target_commitish: ${{ github.sha }}
           files: installer/Output/Jarvis-Setup.exe
           body_path: RELEASE_README_v1.0.1.md
