@@ -14,7 +14,9 @@ class JarvisPromoWiringTests(unittest.TestCase):
         self.assertIn("300 Gems", prompt)
         self.assertIn("When asked for Kry Tex's promo", prompt)
         self.assertIn("never swap or combine the codes", prompt)
-        self.assertIn("If the user asks for Jarvis's promo code", prompt)
+        self.assertIn("When asked for Jarvis's promo", prompt)
+        self.assertIn("When asked for Kry Tex's promo", prompt)
+        self.assertIn("never swap or combine the codes", prompt)
         self.assertIn("https://kyzerhadoc.netlify.app/shop.html", prompt)
         self.assertIn("Do not claim the code has been redeemed", prompt)
 
