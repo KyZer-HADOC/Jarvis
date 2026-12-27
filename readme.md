@@ -21,6 +21,15 @@ It's not just an assistant — it's an extension of your digital life.
 
 ---
 
+## 💎 KyZer Gems Promo
+
+Jarvis can tell you the correct promo code for either app:
+
+- **Jarvis:** `Jarvis-6945` — **280 Gems**
+- **Kry Tex:** `KryTex-6514` — **300 Gems**
+
+Ask Jarvis for the promo by app name. Sign in to your KyZer account on the [Gems Shop](https://kyzerhadoc.netlify.app/shop.html) before redeeming. Jarvis keeps each app's code matched to its app.
+
 ## 🚀 Capabilities
 
 ### Core Features
