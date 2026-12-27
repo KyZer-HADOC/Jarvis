@@ -18,7 +18,7 @@ class JarvisPromoWiringTests(unittest.TestCase):
         self.assertIn("When asked for Kry Tex's promo", prompt)
         self.assertIn("never swap or combine the codes", prompt)
         self.assertIn("https://kyzerhadoc.netlify.app/shop.html", prompt)
-        self.assertIn("Do not claim the code has been redeemed", prompt)
+        self.assertIn("Do not claim a code has been redeemed", prompt)
 
     def test_promo_button_is_connected(self):
         ui = (ROOT / "ui.py").read_text(encoding="utf-8")
