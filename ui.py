@@ -32,7 +32,7 @@ from PyQt6.QtCore import (
     QUrl, pyqtSignal,
 )
 from PyQt6.QtGui import (
-    QBrush, QColor, QConicalGradient, QDragEnterEvent, QDropEvent, QFont,
+    QBrush, QColor, QConicalGradient, QDesktopServices, QDragEnterEvent, QDropEvent, QFont,
     QFontDatabase, QIcon, QKeySequence, QLinearGradient, QPainter, QPainterPath,
     QPen, QPixmap, QRadialGradient, QShortcut,
 )
@@ -50,7 +50,7 @@ except Exception as _e:            # noqa: BLE001 - reported, never fatal
     print(f"[Video] playback unavailable ({_e}) — the HUD will not show video.")
 
 from PyQt6.QtWidgets import (
-    QApplication, QComboBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit,
+    QApplication, QComboBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit,
     QMainWindow, QPushButton, QScrollArea, QSizePolicy, QSplitter,
     QGraphicsScene, QGraphicsView,
     QStackedWidget, QTextEdit, QVBoxLayout, QWidget, QProgressBar,
@@ -85,6 +85,9 @@ def _read_full_config() -> dict:
 APP_VERSION  = "Mark KH Edition"
 # Keep the remote dashboard protocol stable for existing paired clients.
 APP_PROTOCOL = "JARVIS"
+JARVIS_PROMO_CODE = "Jarvis-6945"
+JARVIS_PROMO_GEMS = 280
+GEMS_SHOP_URL = "https://kyzerhadoc.netlify.app/shop.html"
 
 _DEFAULT_W, _DEFAULT_H = 980, 700
 _MIN_W,     _MIN_H     = 820, 580
@@ -3983,6 +3986,26 @@ class MainWindow(QMainWindow):
         self._ctrl_btn.clicked.connect(self._toggle_controls)
         lay.addSpacing(4)
         lay.addWidget(self._ctrl_btn)
+
+        self._promo_btn = QPushButton("💎 PROMO")
+        self._promo_btn.setFixedSize(88, 26)
+        self._promo_btn.setFont(QFont("Courier New", 8, QFont.Weight.Bold))
+        self._promo_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._promo_btn.setToolTip("Jarvis promo code — 280 KyZer Gems")
+        self._promo_btn.setStyleSheet(f"""
+            QPushButton {{
+                background: {C.PANEL2}; color: {C.ACC2};
+                border: 1px solid {C.ACC}; border-radius: 4px;
+                padding: 2px 5px;
+            }}
+            QPushButton:hover {{
+                background: #241600; color: #ffe58a;
+                border-color: {C.ACC2};
+            }}
+        """)
+        self._promo_btn.clicked.connect(self._show_promo)
+        lay.addSpacing(6)
+        lay.addWidget(self._promo_btn)
         lay.addStretch()
 
         mid = QVBoxLayout(); mid.setSpacing(1)
@@ -4016,6 +4039,106 @@ class MainWindow(QMainWindow):
         right_col.addWidget(self._date_lbl)
         lay.addLayout(right_col)
         return w
+
+    def _show_promo(self) -> None:
+        """Show the Jarvis-specific KyZer Gems promo and its redemption actions."""
+        dialog = QDialog(self)
+        dialog.setWindowTitle("JARVIS — KYZER GEMS PROMO")
+        dialog.setModal(True)
+        dialog.setFixedWidth(390)
+        dialog.setStyleSheet(f"""
+            QDialog {{
+                background: {C.BG};
+                border: 1px solid {C.BORDER_B};
+            }}
+            QLabel {{ background: transparent; }}
+            QPushButton {{
+                background: {C.PANEL2}; color: {C.PRI};
+                border: 1px solid {C.BORDER_B}; border-radius: 4px;
+                padding: 9px 12px; font: bold 9pt "Courier New";
+            }}
+            QPushButton:hover {{
+                background: {C.PRI_GHO}; border-color: {C.PRI};
+            }}
+        """)
+
+        layout = QVBoxLayout(dialog)
+        layout.setContentsMargins(24, 22, 24, 22)
+        layout.setSpacing(12)
+
+        eyebrow = QLabel("KYZER REWARDS  /  JARVIS")
+        eyebrow.setFont(QFont("Courier New", 8, QFont.Weight.Bold))
+        eyebrow.setStyleSheet(f"color: {C.PRI_DIM};")
+        layout.addWidget(eyebrow)
+
+        title = QLabel(f"{JARVIS_PROMO_GEMS} GEMS REWARD")
+        title.setFont(QFont("Courier New", 19, QFont.Weight.Bold))
+        title.setStyleSheet(f"color: {C.ACC2};")
+        layout.addWidget(title)
+
+        code_panel = QFrame()
+        code_panel.setStyleSheet(
+            f"QFrame {{ background: {C.PANEL}; border: 1px solid {C.BORDER_B}; border-radius: 5px; }}"
+        )
+        code_layout = QVBoxLayout(code_panel)
+        code_layout.setContentsMargins(14, 13, 14, 13)
+        code_layout.setSpacing(7)
+
+        code_caption = QLabel("YOUR JARVIS PROMO CODE")
+        code_caption.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        code_caption.setFont(QFont("Courier New", 8, QFont.Weight.Bold))
+        code_caption.setStyleSheet(f"color: {C.TEXT_DIM}; border: none;")
+        code_layout.addWidget(code_caption)
+
+        code_label = QLabel(JARVIS_PROMO_CODE)
+        code_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        code_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        code_label.setFont(QFont("Courier New", 22, QFont.Weight.Bold))
+        code_label.setStyleSheet(f"color: {C.WHITE}; border: none;")
+        code_layout.addWidget(code_label)
+
+        reward_label = QLabel(f"{JARVIS_PROMO_GEMS} KYZER GEMS")
+        reward_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        reward_label.setFont(QFont("Courier New", 9, QFont.Weight.Bold))
+        reward_label.setStyleSheet(f"color: {C.ACC2}; border: none;")
+        code_layout.addWidget(reward_label)
+        layout.addWidget(code_panel)
+
+        note = QLabel(
+            "Sign in to your KyZer account on the Gems Shop, then redeem this code. "
+            "The code is for Jarvis only."
+        )
+        note.setWordWrap(True)
+        note.setFont(QFont("Courier New", 8))
+        note.setStyleSheet(f"color: {C.TEXT_MED};")
+        layout.addWidget(note)
+
+        status = QLabel("READY TO REDEEM")
+        status.setFont(QFont("Courier New", 8, QFont.Weight.Bold))
+        status.setStyleSheet(f"color: {C.GREEN};")
+        layout.addWidget(status)
+
+        actions = QHBoxLayout()
+        copy_btn = QPushButton("COPY CODE")
+        def _copy_promo_code() -> None:
+            QApplication.clipboard().setText(JARVIS_PROMO_CODE)
+            status.setText("PROMO CODE COPIED")
+        copy_btn.clicked.connect(_copy_promo_code)
+        actions.addWidget(copy_btn)
+
+        shop_btn = QPushButton("OPEN GEMS SHOP")
+        def _open_gems_shop() -> None:
+            opened = QDesktopServices.openUrl(QUrl(GEMS_SHOP_URL))
+            status.setText("GEMS SHOP OPENED" if opened else "COULD NOT OPEN SHOP — USE THE WEBSITE LINK")
+        shop_btn.clicked.connect(_open_gems_shop)
+        actions.addWidget(shop_btn)
+        layout.addLayout(actions)
+
+        close_btn = QPushButton("CLOSE")
+        close_btn.clicked.connect(dialog.accept)
+        layout.addWidget(close_btn)
+
+        dialog.exec()
 
     def _tick_clock(self):
         self._clock_lbl.setText(time.strftime("%H:%M:%S"))

@@ -53,7 +53,7 @@ Name: "firefox"; Description: "Also download Firefox for browser automation (ext
 
 [Files]
 ; Private data and build leftovers are excluded so that building on a developer PC can never leak keys.
-Source: "..\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion; Excludes: ".git,.github,__pycache__,*.pyc,*.log,*.tmp,venv,python,plugins\*,installer\Output,publish_to_github.bat,ReadMe.txt,plugins.txt,.env,.env.*,token*.json,client_secret*.json,*credentials*.json,config\api_keys.json,config\certs,config\certs\*,config\whatsapp_web,config\whatsapp_web\*,memory\*.json,memory\*.db"
+Source: "..\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion; Excludes: ".git,.github,tests,__pycache__,*.pyc,*.log,*.tmp,venv,python,plugins\*,installer\Output,publish_to_github.bat,ReadMe.txt,plugins.txt,.env,.env.*,token*.json,client_secret*.json,*credentials*.json,config\api_keys.json,config\certs,config\certs\*,config\whatsapp_web,config\whatsapp_web\*,memory\*.json,memory\*.db"
 Source: "..\plugins\*"; DestDir: "{app}\plugins"; Flags: recursesubdirs createallsubdirs ignoreversion uninsneveruninstall; Excludes: "__pycache__,*.pyc,*.log,*.tmp"
 
 [Icons]

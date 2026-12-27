@@ -364,4 +364,4 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: installer/Output/Jarvis-Setup.exe
-          generate_release_notes: true
+          body_path: RELEASE_README_v1.0.1.md
